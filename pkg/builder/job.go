@@ -595,7 +595,8 @@ func NewCleanCacheJob(cg juicefsiov1.CacheGroup, worker corev1.Pod) *batchv1.Job
 				Spec: corev1.PodSpec{
 					RestartPolicy: corev1.RestartPolicyNever,
 					Tolerations:   worker.Spec.Tolerations,
-					NodeSelector:  worker.Spec.NodeSelector,
+					// No nodeSelector: the job is pinned by nodeName, and the node may no longer match
+					// the worker's nodeSelector, which would make kubelet reject the pod.
 					Containers: []corev1.Container{{
 						Name:            common.CleanCacheContainerName,
 						Image:           worker.Spec.Containers[0].Image,

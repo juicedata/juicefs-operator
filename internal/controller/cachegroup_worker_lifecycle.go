@@ -235,6 +235,13 @@ func (r *CacheGroupReconciler) gracefulShutdownWorker(
 		return false, err
 	}
 	leaving.ResourceVersion = ""
+	// The leaving worker is pinned by nodeName and bypasses the scheduler, but kubelet still checks
+	// nodeSelector and node affinity on admission. The node may no longer match them (which is often
+	// why the worker is redundant), so drop them to avoid the pod being rejected.
+	leaving.Spec.NodeSelector = nil
+	if leaving.Spec.Affinity != nil {
+		leaving.Spec.Affinity.NodeAffinity = nil
+	}
 	if err := r.Create(ctx, leaving); err != nil {
 		return false, err
 	}
